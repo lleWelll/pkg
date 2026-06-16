@@ -1,3 +1,3 @@
-module pkg_finder
+module github.com/lleWelll/pkg
 
-go 1.26.4
+go 1.24.4
