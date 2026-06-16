@@ -10,27 +10,38 @@ import (
 	"strings"
 )
 
+var (
+	UsageHint     = "usage: pkg <module>"
+	NoModuleFound = "no modules found"
+
+	ErrHomeDir        = errors.New("failed to resolve home directory")
+	ErrModuleNotFound = errors.New("failed to search modules")
+)
+
 func main() {
+	if err := run(); err != nil {
+		_, _ = fmt.Fprintln(os.Stderr, "usage: pkg <search-term>")
+	}
+}
+
+func run() error {
 	if len(os.Args) != 2 {
-		fmt.Fprintln(os.Stderr, "usage: pkg <search-term>")
-		os.Exit(2)
+		return fmt.Errorf("%s", UsageHint)
 	}
 
 	homeDir, err := os.UserHomeDir()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "failed to resolve home directory: %v\n", err)
-		os.Exit(1)
+		return fmt.Errorf("%w: %v", ErrHomeDir, err)
 	}
 
 	matches, err := findModules(filepath.Join(homeDir, "go", "pkg", "mod"), os.Args[1])
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "failed to search modules: %v\n", err)
-		os.Exit(1)
+		return fmt.Errorf("%w: %v", ErrModuleNotFound, err)
 	}
 
 	if len(matches) == 0 {
-		fmt.Println("no modules found")
-		return
+		fmt.Println(NoModuleFound)
+		return nil
 	}
 
 	for _, modulePath := range matches {
