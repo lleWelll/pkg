@@ -47,6 +47,7 @@ func run() error {
 	for _, modulePath := range matches {
 		fmt.Println(modulePath)
 	}
+	return nil
 }
 
 func findModules(root, searchTerm string) ([]string, error) {
