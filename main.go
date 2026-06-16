@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"flag"
 	"fmt"
 	"io/fs"
 	"os"
@@ -10,10 +11,13 @@ import (
 	"strings"
 )
 
-var (
-	UsageHint     = "usage: pkg <module>"
-	NoModuleFound = "no modules found"
+const (
+	version       = "1.0.1"
+	usageHint     = "usage: pkg <module>"
+	noModuleFound = "no modules found"
+)
 
+var (
 	ErrHomeDir        = errors.New("failed to resolve home directory")
 	ErrModuleNotFound = errors.New("failed to search modules")
 )
@@ -25,8 +29,10 @@ func main() {
 }
 
 func run() error {
-	if len(os.Args) != 2 {
-		return fmt.Errorf("%s", UsageHint)
+	_ = handleFlags()
+
+	if len(os.Args) < 2 {
+		return fmt.Errorf("%s", usageHint)
 	}
 
 	homeDir, err := os.UserHomeDir()
@@ -40,7 +46,7 @@ func run() error {
 	}
 
 	if len(matches) == 0 {
-		fmt.Println(NoModuleFound)
+		fmt.Println(noModuleFound)
 		return nil
 	}
 
@@ -132,4 +138,22 @@ func unescapeModulePath(modulePath string) string {
 	}
 
 	return builder.String()
+}
+
+func handleFlags() map[string]any {
+	vrs := flag.Bool("version", false, "Show pkg version")
+
+	flag.Usage = usage
+	flag.Parse()
+	if *vrs {
+		fmt.Println(version)
+		os.Exit(1)
+	}
+
+	return nil
+}
+
+func usage() {
+	_, _ = fmt.Fprintf(flag.CommandLine.Output(), "%s\n", usageHint)
+	flag.PrintDefaults()
 }
